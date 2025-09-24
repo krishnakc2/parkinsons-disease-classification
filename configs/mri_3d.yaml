@@ -1,0 +1,104 @@
+# Global settings
+project_name: "parkinsons_multimodal"
+experiment_name: "mri_3d"
+seed: 42
+
+# Data paths
+data:
+  drawings_path: "../drawings"
+  mri_path: "../mri"
+  splits_file: "configs/splits_v1.json"
+
+# Model configuration
+model:
+  name: "resnet3d"
+  variant: "resnet50"  # resnet34, resnet50, resnet101
+  pretrained: false  # Limited 3D pretrained models
+  num_classes: 1
+  spatial_dims: 3
+  in_channels: 1
+  dropout: 0.3
+
+# Training parameters
+training:
+  batch_size: 4  # Small due to 3D memory requirements
+  epochs: 40
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "cosine"
+  early_stopping_patience: 12
+  early_stopping_metric: "val_auroc"
+  early_stopping_mode: "max"
+  gradient_accumulation_steps: 4  # Effective batch size = 16
+
+# Data preprocessing
+preprocessing:
+  target_spacing: [1.0, 1.0, 1.0]  # mm
+  target_size: [128, 128, 128]  # Balanced memory vs resolution
+  intensity_normalization: "z_score"
+  skull_stripping: false  # May not be available
+  reorientation: "RAS"
+
+# Augmentation (conservative for 3D)
+augmentation:
+  train:
+    rotation: 5
+    translation: 0.03
+    elastic_deformation: 0.02
+    brightness: 0.1
+    contrast: 0.1
+    noise: 0.01
+  val:
+    # No augmentation
+
+# Cross-validation
+cv:
+  n_folds: 5
+  group_by: "subject_id"
+  stratify: true
+
+# Loss and metrics
+loss:
+  name: "bce_with_logits"
+  class_weights: null
+  
+metrics:
+  - "auroc"
+  - "auprc"
+  - "balanced_accuracy" 
+  - "f1"
+  - "sensitivity_at_specificity"
+
+# Memory optimization
+memory:
+  cache_rate: 0.5  # Cache 50% of data
+  num_workers: 4
+  persistent_workers: true
+  pin_memory: true
+
+# Logging
+logging:
+  log_every_n_steps: 10
+  val_check_interval: 1.0
+  save_top_k: 2
+  monitor: "val_auroc"
+  mode: "max"
+
+# Experiment tracking
+wandb:
+  enabled: false
+  project: "parkinsons_multimodal"
+  tags: ["mri", "3d"]
+
+# Paths
+paths:
+  output_dir: "outputs"
+  log_dir: "logs"
+  checkpoint_dir: "outputs/checkpoints"
+  
+# Hardware
+hardware:
+  accelerator: "auto"
+  devices: "auto"
+  precision: "16-mixed"

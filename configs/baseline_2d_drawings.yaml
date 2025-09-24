@@ -1,0 +1,92 @@
+# Global settings
+project_name: "parkinsons_multimodal"
+experiment_name: "baseline_drawings"
+seed: 42
+
+# Data paths
+data:
+  drawings_path: "../drawings"  # Relative to parkinsons_multimodal/
+  mri_path: "../mri"  # Will be populated after MRI download
+  splits_file: "configs/splits_v1.json"
+
+# Model configuration
+model:
+  name: "efficientnet_b3"
+  pretrained: true
+  num_classes: 1
+  dropout: 0.2
+  freeze_backbone_epochs: 2
+
+# Training parameters
+training:
+  batch_size: 32
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "onecycle"
+  early_stopping_patience: 10
+  early_stopping_metric: "val_auroc"
+  early_stopping_mode: "max"
+
+# Data preprocessing
+preprocessing:
+  image_size: [224, 224]
+  normalization:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+  
+# Augmentation
+augmentation:
+  train:
+    horizontal_flip: 0.5
+    rotation: 15
+    brightness: 0.2
+    contrast: 0.2
+    random_erasing: 0.1
+  val:
+    # No augmentation for validation
+
+# Cross-validation
+cv:
+  n_folds: 5
+  group_by: "subject_id"
+  stratify: true
+
+# Loss and metrics
+loss:
+  name: "bce_with_logits"
+  class_weights: null  # Will be computed from data
+  
+metrics:
+  - "auroc"
+  - "auprc"
+  - "balanced_accuracy"
+  - "f1"
+  - "sensitivity_at_specificity"
+
+# Logging
+logging:
+  log_every_n_steps: 50
+  val_check_interval: 1.0
+  save_top_k: 3
+  monitor: "val_auroc"
+  mode: "max"
+  
+# Experiment tracking
+wandb:
+  enabled: false
+  project: "parkinsons_multimodal"
+  tags: ["drawings", "baseline"]
+
+# Paths
+paths:
+  output_dir: "outputs"
+  log_dir: "logs"
+  checkpoint_dir: "outputs/checkpoints"
+  
+# Hardware
+hardware:
+  accelerator: "auto"
+  devices: "auto"
+  precision: "16-mixed"

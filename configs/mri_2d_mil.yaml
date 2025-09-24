@@ -1,0 +1,101 @@
+# Global settings
+project_name: "parkinsons_multimodal"
+experiment_name: "mri_2d_mil"
+seed: 42
+
+# Data paths
+data:
+  drawings_path: "../drawings"
+  mri_path: "../mri"
+  splits_file: "configs/splits_v1.json"
+
+# Model configuration
+model:
+  name: "mri_2d_mil"
+  backbone: "resnet50"
+  pretrained: true
+  num_classes: 1
+  mil_pooling: "attention"  # attention, max, mean
+  slice_selection: "center_k"  # center_k, all, random_k
+  k_slices: 16
+  dropout: 0.3
+
+# Training parameters
+training:
+  batch_size: 16  # Smaller due to multiple slices
+  epochs: 60
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "cosine"
+  early_stopping_patience: 15
+  early_stopping_metric: "val_auroc"
+  early_stopping_mode: "max"
+
+# Data preprocessing
+preprocessing:
+  image_size: [224, 224]
+  intensity_normalization: "z_score"  # per volume
+  slice_thickness: null  # Will be auto-detected
+  resampling: "isotropic"  # For 3D volumes
+
+# Augmentation (light for medical images)
+augmentation:
+  train:
+    rotation: 5
+    translation: 0.05
+    brightness: 0.1
+    contrast: 0.1
+    noise: 0.02
+  val:
+    # No augmentation
+
+# Cross-validation
+cv:
+  n_folds: 5
+  group_by: "subject_id"
+  stratify: true
+
+# Loss and metrics
+loss:
+  name: "bce_with_logits"
+  class_weights: null
+  
+metrics:
+  - "auroc"
+  - "auprc" 
+  - "balanced_accuracy"
+  - "f1"
+  - "sensitivity_at_specificity"
+
+# MIL specific
+mil:
+  attention_dim: 128
+  attention_heads: 4
+  temperature: 1.0
+
+# Logging
+logging:
+  log_every_n_steps: 25
+  val_check_interval: 1.0
+  save_top_k: 3
+  monitor: "val_auroc"
+  mode: "max"
+
+# Experiment tracking
+wandb:
+  enabled: false
+  project: "parkinsons_multimodal"
+  tags: ["mri", "2d", "mil"]
+
+# Paths
+paths:
+  output_dir: "outputs"
+  log_dir: "logs"
+  checkpoint_dir: "outputs/checkpoints"
+  
+# Hardware
+hardware:
+  accelerator: "auto"
+  devices: "auto"
+  precision: "16-mixed"

@@ -1,0 +1,45 @@
+🔗 PARKINSON'S CLASSIFICATION - SHARING INSTRUCTIONS
+===================================================
+
+📦 Available Packages:
+1. parkinsons_classification_complete_20250924_131847.tar.gz ( 56M)
+   - Complete project with data, models, code
+   - Use for: Research collaboration, full replication
+   - Privacy: Medical data included - handle with care
+
+2. parkinsons_code_only_20250924_131847.tar.gz (376K)  
+   - Source code, configs, documentation only
+   - Use for: Public repositories, code review
+   - Privacy: Safe for public sharing
+
+3. parkinsons_results_20250924_131847.tar.gz ( 18M)
+   - Results, plots, model outputs only
+   - Use for: Publications, presentations
+   - Privacy: No raw medical data
+
+🌐 RECOMMENDED SHARING METHODS:
+
+For Complete Package:
+- Google Drive: Upload → Share → Get link
+- Dropbox: Upload → Share → Create link  
+- Zenodo: Upload → Publish → Get DOI
+- OneDrive: Upload → Share → Get link
+
+For Code Package:
+- GitHub: Create repo → Upload → Public/Private
+- GitLab: Create project → Upload
+- Bitbucket: Create repository → Upload
+
+For Results Package:
+- Any cloud platform (safe for public)
+- Attach to publications
+- Share in presentations
+
+⚠️  PRIVACY REMINDERS:
+- Medical data requires consent
+- Check institutional policies
+- Consider anonymization requirements
+- Use secure sharing for complete package
+
+🎯 PACKAGE READY FOR SHARING!
+Generated: Wed Sep 24 13:18:53 IST 2025

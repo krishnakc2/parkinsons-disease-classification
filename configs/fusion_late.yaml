@@ -1,0 +1,102 @@
+# Global settings
+project_name: "parkinsons_multimodal"
+experiment_name: "late_fusion"
+seed: 42
+
+# Data paths
+data:
+  drawings_path: "../drawings"
+  mri_path: "../mri"
+  splits_file: "configs/splits_v1.json"
+
+# Fusion configuration
+fusion:
+  strategy: "late"  # late, early, intermediate
+  modalities: ["drawings", "mri"]
+  drawings_checkpoint: "outputs/checkpoints/best_drawings.ckpt"
+  mri_checkpoint: "outputs/checkpoints/best_mri_2d_mil.ckpt"
+  fusion_layers: [256, 128, 64]
+  dropout: 0.4
+  freeze_backbones: true  # Freeze pretrained modality models
+
+# Model configuration
+model:
+  name: "late_fusion"
+  num_classes: 1
+  
+  # Drawings branch
+  drawings:
+    backbone: "efficientnet_b3"
+    feature_dim: 1536  # EfficientNet-B3 features
+    
+  # MRI branch  
+  mri:
+    backbone: "mri_2d_mil"
+    feature_dim: 512  # MIL model features
+
+# Training parameters
+training:
+  batch_size: 24
+  epochs: 30  # Shorter since using pretrained features
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "onecycle"
+  early_stopping_patience: 8
+  early_stopping_metric: "val_auroc"
+  early_stopping_mode: "max"
+
+# Feature extraction
+features:
+  normalize: true
+  layer: "penultimate"  # Extract from layer before classifier
+
+# Cross-validation
+cv:
+  n_folds: 5
+  group_by: "subject_id"
+  stratify: true
+
+# Loss and metrics
+loss:
+  name: "bce_with_logits"
+  class_weights: null
+  
+metrics:
+  - "auroc"
+  - "auprc"
+  - "balanced_accuracy"
+  - "f1"
+  - "sensitivity_at_specificity"
+
+# Fusion weights (learnable)
+fusion_weights:
+  initialization: "equal"  # equal, random, informed
+  learnable: true
+  temperature_scaling: true
+
+# Logging
+logging:
+  log_every_n_steps: 25
+  val_check_interval: 1.0
+  save_top_k: 3
+  monitor: "val_auroc"
+  mode: "max"
+
+# Experiment tracking
+wandb:
+  enabled: false
+  project: "parkinsons_multimodal"
+  tags: ["fusion", "multimodal"]
+
+# Paths
+paths:
+  output_dir: "outputs"
+  log_dir: "logs"
+  checkpoint_dir: "outputs/checkpoints"
+  
+# Hardware
+hardware:
+  accelerator: "auto"
+  devices: "auto"
+  precision: "16-mixed"
