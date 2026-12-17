@@ -1,3 +1,11 @@
+## 🌱 Future Improvements
+
+- Explore additional deep learning architectures.
+- Improve model interpretability and explainability.
+- Evaluate generalization on larger datasets.
+- Improve testing and documentation.
+- Welcome contributions from the open-source community.
+
 # Parkinson's Disease Classification using Deep Learning
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
